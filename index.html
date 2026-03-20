@@ -701,18 +701,31 @@ document.querySelectorAll('.slide-left,.slide-right').forEach(el=>achObs.observe
 // RESUME MODAL
 const modal=document.getElementById('resumeModal');
 const frame=document.getElementById('resumeFrame');
+let resumeBlobUrl = null;
 function openResume(){
-  if(!frame.getAttribute('data-loaded')){
+  if(!resumeBlobUrl){
     var b64=document.getElementById('resumeB64').textContent;
     var bin=atob(b64);
     var arr=new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
     var blob=new Blob([arr],{type:'application/pdf'});
-    frame.src=URL.createObjectURL(blob);
-    frame.setAttribute('data-loaded','1');
+    resumeBlobUrl=URL.createObjectURL(blob);
   }
-  modal.classList.add('open');
-  document.body.style.overflow='hidden';
+  if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth <= 768){
+    var a=document.createElement('a');
+    a.href=resumeBlobUrl;
+    a.download='Padmapritha_Resume.pdf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } else {
+    if(!frame.getAttribute('data-loaded')){
+      frame.src=resumeBlobUrl;
+      frame.setAttribute('data-loaded','1');
+    }
+    modal.classList.add('open');
+    document.body.style.overflow='hidden';
+  }
 }
 function closeResume(){modal.classList.remove('open');document.body.style.overflow='';}
 document.getElementById('navResumeBtn').addEventListener('click',e=>{e.preventDefault();openResume();});
